@@ -11,7 +11,7 @@ jobs:
       cd script
       sh vlc.sh vlc3
       cd ../deploy
-      zip -rq ../VLC.zip *
+      zip -rqy ../VLC.zip *
   - publish: $(System.DefaultWorkingDirectory)/VLC.zip
     artifact: VLC3-linux64
 
@@ -23,6 +23,6 @@ jobs:
       cd script
       sh vlc.sh vlc4
       cd ../deploy
-      zip -rq ../VLC.zip *
+      zip -rqy ../VLC.zip *
   - publish: $(System.DefaultWorkingDirectory)/VLC.zip
     artifact: VLC4-linux64
