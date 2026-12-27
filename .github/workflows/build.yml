@@ -1,0 +1,60 @@
+# NOTE: The jobs of .azure-pipelines.yml, on GitHub Actions, with the same steps. The packages of
+#       every build go to the 'build' release, with the build number in their name.
+
+name: build
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+
+#--------------------------------------------------------------------------------------------------
+# Release
+#--------------------------------------------------------------------------------------------------
+
+  release:
+    runs-on: ubuntu-latest
+    steps:
+    - run: |
+        gh release view build || gh release create build --prerelease --title build --notes ""
+
+#--------------------------------------------------------------------------------------------------
+# Snaps
+#--------------------------------------------------------------------------------------------------
+
+  VLC3_linux64:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    - run: |
+        cd script
+        sh vlc.sh vlc3
+        cd ../deploy
+        zip -rqy ../VLC3-linux64-$GITHUB_RUN_NUMBER.zip *
+        gh release upload build ../VLC3-linux64-$GITHUB_RUN_NUMBER.zip --clobber
+
+  VLC4_linux64:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    - run: |
+        cd script
+        sh vlc.sh vlc4
+        cd ../deploy
+        zip -rqy ../VLC4-linux64-$GITHUB_RUN_NUMBER.zip *
+        gh release upload build ../VLC4-linux64-$GITHUB_RUN_NUMBER.zip --clobber
